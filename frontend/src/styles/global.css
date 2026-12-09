@@ -1,0 +1,90 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #2e2638;
+  background: #f7f3fb;
+  font-synthesis: none;
+  line-height: 1.5;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  margin: 0;
+}
+
+.home {
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.home-description {
+  margin: 0.75rem 0 2rem;
+  color: #5e526a;
+}
+
+.health-panel {
+  padding: 1.5rem;
+  border: 1px solid #dfd5ea;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.health-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.health-status {
+  display: table;
+  margin: 0 0 1.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  background: #eee7f5;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.health-status[data-state='online'] {
+  background: #e2f3e8;
+  color: #1a5837;
+}
+
+.health-status[data-state='offline'] {
+  background: #fce7e8;
+  color: #842e36;
+}
+
+button {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #b4a0c6;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #483158;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #f7f3fb;
+}
+
+button:focus-visible {
+  outline: 2px solid #694685;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

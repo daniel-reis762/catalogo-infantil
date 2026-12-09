@@ -4,6 +4,7 @@ Sistema de catálogo online e gestão de estoque para uma loja de roupas infanti
 
 ## Funcionalidades implementadas
 
+- Frontend base em React com uma página provisória que consulta a rota de saúde da API e informa o estado da conexão.
 - API FastAPI com rota de saúde, documentação interativa e especificação OpenAPI.
 - Login por e-mail e senha para usuários ativos, com senha armazenada como hash Argon2 e emissão de token JWT.
 - Criação do administrador inicial na partida do backend, caso ainda não exista um usuário com o e-mail configurado. A tabela `usuarios` precisa existir antes da inicialização.
@@ -14,12 +15,12 @@ Sistema de catálogo online e gestão de estoque para uma loja de roupas infanti
 
 | Camada | Tecnologias | Estado |
 | --- | --- | --- |
-| Interface web | React e Vite | Arquitetura prevista. A pasta `frontend/` está vazia neste checkout. |
+| Interface web | React, JavaScript e Vite, com Node.js 24 na imagem Docker | Página provisória de verificação da API. |
 | API | Python 3.12 na imagem Docker, FastAPI, Uvicorn e Pydantic Settings | Implementada. |
 | Persistência | PostgreSQL 17, SQLAlchemy 2 e psycopg | Implementada para usuários. |
 | Migrações | Alembic | Revisão inicial da tabela `usuarios`. |
 | Ambiente de desenvolvimento | Docker e Docker Compose | Serviços `db`, `backend` e `frontend` declarados. |
-| Testes e análise estática | pytest, HTTPX e Ruff | Configurados no backend. |
+| Testes e análise estática | pytest, HTTPX, Ruff e ESLint | pytest, HTTPX e Ruff no backend e ESLint no frontend. |
 
 O backend organiza o fluxo de autenticação em rotas HTTP, serviços e repositórios. As rotas validam a entrada com os schemas, o serviço aplica as regras de autenticação e o repositório consulta os modelos do SQLAlchemy no PostgreSQL. O Alembic gerencia o esquema, e o Compose usa o volume `postgres_data` para persistir os dados.
 
@@ -39,7 +40,18 @@ catalogo-infantil/
 │   ├── Dockerfile
 │   ├── alembic.ini
 │   └── pyproject.toml
-├── frontend/                # Diretório reservado para React e Vite
+├── frontend/
+│   ├── src/
+│   │   ├── components/     # Componentes da interface
+│   │   ├── contexts/       # Reservado para contextos React
+│   │   ├── pages/          # Páginas da aplicação
+│   │   ├── routes/         # Reservado para as rotas da aplicação
+│   │   ├── services/       # Comunicação com a API
+│   │   └── styles/         # Estilos da interface
+│   ├── Dockerfile
+│   ├── eslint.config.js
+│   ├── package.json
+│   └── vite.config.js
 ├── .env.example             # Modelo de configuração local
 └── docker-compose.yml
 ```
@@ -50,7 +62,7 @@ catalogo-infantil/
 
 - Git e Docker Engine ou Docker Desktop em execução, com o Docker Compose disponível via `docker compose`.
 - PowerShell para os comandos abaixo.
-- Acesso ao registro de imagens Docker e ao índice de pacotes Python ao preparar o ambiente pela primeira vez.
+- Acesso ao registro de imagens Docker e aos registros de pacotes Python e npm ao preparar o ambiente pela primeira vez.
 
 Clone o repositório e prepare o arquivo de configuração na raiz.
 
@@ -74,22 +86,22 @@ Se já houver um `.env` local, use o arquivo existente. Preencha os valores ante
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Validade do token em minutos. O backend usa `480` quando a variável está ausente. |
 | `ADMIN_EMAIL` | E-mail da conta de administrador inicial. |
 | `ADMIN_PASSWORD` | Senha usada na criação da conta inicial. Alterar a variável após a criação mantém a senha já registrada no banco. |
-| `VITE_API_URL` | URL base da API prevista para o frontend. No ambiente local, o valor de referência é `http://localhost:8001`. |
+| `VITE_API_URL` | URL base da API acessível pelo navegador. O Compose usa `http://localhost:8001` se o valor estiver ausente ou vazio. |
 
-O `.env` é ignorado pelo Git. Mantenha as credenciais nesse arquivo local e use valores fictícios em documentação e exemplos versionados.
+O `.env` é ignorado pelo Git. Mantenha as credenciais nesse arquivo local e use valores fictícios em documentação e exemplos versionados. Variáveis com prefixo `VITE_` podem ser incluídas no código enviado ao navegador, por isso devem conter apenas valores públicos.
 
 ### Docker Compose
 
-O Compose publica a API em `http://localhost:8001` e reserva a porta `5174` para o frontend. As portas internas são `8000` e `5173`, respectivamente. O PostgreSQL usa `db:5432` na rede interna e fica sem porta publicada no host. A origem liberada pelo CORS da API é `http://localhost:5174`.
+O Compose publica a API em `http://localhost:8001` e o frontend em `http://localhost:5174`. As portas internas são `8000` e `5173`, respectivamente. O PostgreSQL usa `db:5432` na rede interna e fica sem porta publicada no host. A origem liberada pelo CORS da API é `http://localhost:5174`.
 
-Na raiz do projeto, construa a imagem do backend, aguarde o PostgreSQL ficar pronto e aplique as migrações antes de iniciar a API. O backend consulta a tabela `usuarios` durante a inicialização. O frontend ainda depende de um `frontend/Dockerfile`.
+Na raiz do projeto, construa as imagens, aguarde o PostgreSQL ficar pronto e aplique as migrações antes de iniciar a aplicação. O backend consulta a tabela `usuarios` durante a inicialização.
 
 ```powershell
 docker compose config --quiet
-docker compose build backend
+docker compose build backend frontend
 docker compose up -d --wait db
 docker compose run --rm --no-deps backend alembic upgrade head
-docker compose up -d --wait db backend
+docker compose up -d --wait db backend frontend
 docker compose ps --services --status running
 ```
 
@@ -99,7 +111,20 @@ Confirme a disponibilidade da API. A resposta esperada é `200 OK` com `{"status
 Invoke-RestMethod http://localhost:8001/api/health
 ```
 
-Para parar os dois serviços e preservar o volume do banco, execute `docker compose stop backend db`.
+Para parar os serviços e preservar o volume do banco, execute `docker compose stop frontend backend db`.
+
+### Frontend
+
+Abra [http://localhost:5174](http://localhost:5174) no navegador. A página provisória consulta `GET /api/health` usando `VITE_API_URL` e mostra **API disponível** quando a resposta contém `status: "ok"`. O botão **Verificar novamente** repete a consulta.
+
+Com o serviço `frontend` em execução, gere o build de produção e rode o ESLint.
+
+```powershell
+docker compose exec -T frontend npm run build
+docker compose exec -T frontend npm run lint
+```
+
+O Vite recarrega as alterações em `frontend/src/`. Após modificar o `index.html`, as dependências ou a configuração do Vite ou do ESLint, recrie a imagem e o serviço com `docker compose up -d --build frontend`.
 
 ### Migrações e testes
 
@@ -136,8 +161,8 @@ URL base local da API em `http://localhost:8001`.
 | Etapa | Status | Escopo |
 | --- | --- | --- |
 | 1. Fundação do projeto | Concluída | Estrutura do repositório, API, banco de dados, migração inicial e ambiente Docker. |
-| 2. Documentação inicial | Em andamento | Instruções de instalação, configuração e uso da API. |
-| 3. Frontend base e autenticação | Planejada | Estrutura inicial com React e Vite e integração com a API de login existente. |
+| 2. Documentação inicial | Concluída | Instruções de instalação, configuração, uso da API e execução do frontend. |
+| 3. Frontend base e autenticação | Em andamento | Estrutura inicial com React e Vite disponível. A integração com a API de login está planejada. |
 | 4. Gerenciamento de produtos | Planejada | Cadastro de peças com até três fotos e preços individuais por tamanho. |
 | 5. Controle de estoque | Planejada | Acompanhamento do estoque por produto e tamanho. |
 | 6. Catálogo público e integração com WhatsApp | Planejada | Catálogo responsivo com pesquisa e filtros de produtos e integração com WhatsApp. |
