@@ -7,17 +7,123 @@
 }
 
 body {
-  min-height: 100vh;
-  display: grid;
-  align-items: center;
   margin: 0;
 }
 
-.home {
+:focus-visible {
+  outline: 2px solid #694685;
+  outline-offset: 3px;
+}
+
+.site-layout {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.content-width {
   box-sizing: border-box;
-  max-width: 40rem;
+  width: 100%;
+  max-width: 64rem;
   margin-inline: auto;
-  padding: 2rem 1.25rem;
+  padding-inline: 1.25rem;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1;
+  padding: 0.5rem 0.75rem;
+  transform: translateY(calc(-100% - 1rem));
+  color: #483158;
+  background: #fff;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.site-header {
+  --header-active: #eee7f5;
+  background: #fff;
+  border-bottom: 1px solid #dfd5ea;
+}
+
+.site-layout[data-area='admin'] .site-header {
+  --header-active: #583d6b;
+  color: #fff;
+  background: #342642;
+  border-color: transparent;
+}
+
+.site-layout[data-area='admin'] .site-header :focus-visible {
+  outline-color: #fff;
+}
+
+.site-header-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem 2rem;
+  padding-block: 0.75rem;
+}
+
+.site-header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-brand {
+  align-self: flex-start;
+  padding-block: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.site-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-navigation a {
+  display: block;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.5rem;
+}
+
+.site-navigation a:hover,
+.site-navigation a[aria-current='page'] {
+  background: var(--header-active);
+}
+
+.site-main {
+  padding-block: clamp(2rem, 8vw, 5rem);
+}
+
+.site-main:focus-visible {
+  outline-offset: -2px;
+}
+
+.site-footer {
+  padding-block: 1rem;
+  border-top: 1px solid #dfd5ea;
+}
+
+.site-main a,
+.site-footer a {
+  color: #483158;
+  text-underline-offset: 0.2em;
+}
+
+.catalog-page {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem 3rem;
 }
 
 h1 {
@@ -27,9 +133,15 @@ h1 {
   letter-spacing: -0.045em;
 }
 
-.home-description {
-  margin: 0.75rem 0 2rem;
+.page-description {
+  max-width: 38ch;
+  margin: 0.75rem 0 0;
   color: #5e526a;
+}
+
+.page-description + a {
+  display: inline-block;
+  margin-top: 1rem;
 }
 
 .health-panel {
@@ -79,12 +191,23 @@ button:hover:not(:disabled) {
   background: #f7f3fb;
 }
 
-button:focus-visible {
-  outline: 2px solid #694685;
-  outline-offset: 3px;
-}
-
 button:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+
+@media (min-width: 48rem) {
+  .site-header-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .site-brand {
+    align-self: auto;
+  }
+
+  .catalog-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  }
 }

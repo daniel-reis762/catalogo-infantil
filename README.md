@@ -4,7 +4,8 @@ Sistema de catálogo online e gestão de estoque para uma loja de roupas infanti
 
 ## Funcionalidades implementadas
 
-- Frontend base em React com uma página provisória que consulta a rota de saúde da API e informa o estado da conexão.
+- Frontend em React com rotas para catálogo, login e administração, além de uma página 404 para endereços desconhecidos. O catálogo provisório consulta a rota de saúde da API e informa o estado da conexão.
+- Layouts público e administrativo responsivos, com navegação, cabeçalho e rodapé reutilizáveis.
 - API FastAPI com rota de saúde, documentação interativa e especificação OpenAPI.
 - Login por e-mail e senha para usuários ativos, com senha armazenada como hash Argon2 e emissão de token JWT.
 - Criação do administrador inicial na partida do backend, caso ainda não exista um usuário com o e-mail configurado. A tabela `usuarios` precisa existir antes da inicialização.
@@ -15,7 +16,7 @@ Sistema de catálogo online e gestão de estoque para uma loja de roupas infanti
 
 | Camada | Tecnologias | Estado |
 | --- | --- | --- |
-| Interface web | React, JavaScript e Vite, com Node.js 24 na imagem Docker | Página provisória de verificação da API. |
+| Interface web | React, React Router, JavaScript e Vite, com Node.js 24 na imagem Docker | Navegação entre páginas provisórias com layouts responsivos. |
 | API | Python 3.12 na imagem Docker, FastAPI, Uvicorn e Pydantic Settings | Implementada. |
 | Persistência | PostgreSQL 17, SQLAlchemy 2 e psycopg | Implementada para usuários. |
 | Migrações | Alembic | Revisão inicial da tabela `usuarios`. |
@@ -44,8 +45,9 @@ catalogo-infantil/
 │   ├── src/
 │   │   ├── components/     # Componentes da interface
 │   │   ├── contexts/       # Reservado para contextos React
+│   │   ├── layouts/        # Layouts compartilhado, público e administrativo
 │   │   ├── pages/          # Páginas da aplicação
-│   │   ├── routes/         # Reservado para as rotas da aplicação
+│   │   ├── routes/         # Rotas da aplicação
 │   │   ├── services/       # Comunicação com a API
 │   │   └── styles/         # Estilos da interface
 │   ├── Dockerfile
@@ -115,7 +117,18 @@ Para parar os serviços e preservar o volume do banco, execute `docker compose s
 
 ### Frontend
 
-Abra [http://localhost:5174](http://localhost:5174) no navegador. A página provisória consulta `GET /api/health` usando `VITE_API_URL` e mostra **API disponível** quando a resposta contém `status: "ok"`. O botão **Verificar novamente** repete a consulta.
+Abra [http://localhost:5174](http://localhost:5174) no navegador. O React Router permite navegar pelos links ou abrir as rotas diretamente.
+
+| Rota | Página | Layout |
+| --- | --- | --- |
+| `/` | Catálogo público provisório e verificação da API. | Público |
+| `/login` | Página provisória para a futura tela de autenticação. | Público |
+| `/admin` | Página administrativa provisória. | Administrativo |
+| Demais endereços | Página 404 com link para voltar ao catálogo. | Público |
+
+O catálogo consulta `GET /api/health` usando `VITE_API_URL` e mostra **API disponível** quando a resposta contém `status: "ok"`. O botão **Verificar novamente** repete a consulta.
+
+Os layouts seguem uma abordagem mobile-first. O cabeçalho organiza a marca e a navegação em duas linhas nas telas pequenas e em uma linha nas telas largas.
 
 Com o serviço `frontend` em execução, gere o build de produção e rode o ESLint.
 
@@ -162,7 +175,7 @@ URL base local da API em `http://localhost:8001`.
 | --- | --- | --- |
 | 1. Fundação do projeto | Concluída | Estrutura do repositório, API, banco de dados, migração inicial e ambiente Docker. |
 | 2. Documentação inicial | Concluída | Instruções de instalação, configuração, uso da API e execução do frontend. |
-| 3. Frontend base e autenticação | Em andamento | Estrutura inicial com React e Vite disponível. A integração com a API de login está planejada. |
+| 3. Frontend base e autenticação | Em andamento | Estrutura inicial com React e Vite, rotas e layouts responsivos disponíveis. A integração com a API de login está planejada. |
 | 4. Gerenciamento de produtos | Planejada | Cadastro de peças com até três fotos e preços individuais por tamanho. |
 | 5. Controle de estoque | Planejada | Acompanhamento do estoque por produto e tamanho. |
 | 6. Catálogo público e integração com WhatsApp | Planejada | Catálogo responsivo com pesquisa e filtros de produtos e integração com WhatsApp. |
